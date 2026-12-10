@@ -1,0 +1,56 @@
+-- Starter measures. Adjust names if your actual table columns differ.
+
+Total Clean Records =
+COUNTROWS ( OrdersClean )
+
+Total Quarantined Records =
+COUNTROWS ( OrdersQuarantine )
+
+Total Processed Records =
+[Total Clean Records] + [Total Quarantined Records]
+
+Clean Record Percentage =
+DIVIDE ( [Total Clean Records], [Total Processed Records], 0 )
+
+Quarantine Percentage =
+DIVIDE ( [Total Quarantined Records], [Total Processed Records], 0 )
+
+Total DQ Failures =
+COUNTROWS ( DQResults )
+
+Critical DQ Failures =
+CALCULATE (
+    [Total DQ Failures],
+    DQResults[severity] = "CRITICAL"
+)
+
+High DQ Failures =
+CALCULATE (
+    [Total DQ Failures],
+    DQResults[severity] = "HIGH"
+)
+
+Successful Batches =
+CALCULATE (
+    DISTINCTCOUNT ( BatchControl[batch_id] ),
+    BatchControl[bronze_status] = "SUCCESS",
+    BatchControl[silver_status] = "SUCCESS",
+    BatchControl[gold_status] = "SUCCESS"
+)
+
+Failed Batches =
+CALCULATE (
+    DISTINCTCOUNT ( BatchControl[batch_id] ),
+    FILTER (
+        BatchControl,
+        BatchControl[bronze_status] = "FAILED"
+            || BatchControl[silver_status] = "FAILED"
+            || BatchControl[gold_status] = "FAILED"
+    )
+)
+
+Completed Order Revenue =
+SUM ( DailySalesSummary[total_revenue] )
+
+Completed Orders =
+SUM ( DailySalesSummary[total_orders] )
